@@ -1,85 +1,31 @@
-import { createSlice } from '@reduxjs/toolkit'
+import { createSlice } from '@reduxjs/toolkit';
 
 const initialState = {
-    employee: {
-        firstName: '',
-        lastName: '',
-        email: '',
-        phone: '',
-        address: ''
-    },
-    education: [
-        { degree: '', university: '', yearOfGraduation: '' }
-    ],
-    errors: {
-        email: '',
-        phone: ''
-    },
-    submitted: false
-}
+    entries: [],
+};
 
 const formSlice = createSlice({
     name: 'form',
     initialState,
     reducers: {
-        updateEmployee(state, action) {
-            const { field, value } = action.payload
-            state.employee[field] = value
-            if (field === 'email') state.errors.email = ''
-            if (field === 'phone') state.errors.phone = ''
+        addEntry: (state, action) => {
+            state.entries.push({
+                ...action.payload,
+                id: Date.now().toString(),
+            });
         },
-
-        validateEmail(state) {
-            const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-            if (!state.employee.email) {
-                state.errors.email = 'Email is required'
-            } else if (!regex.test(state.employee.email)) {
-                state.errors.email = 'Please enter a valid email address'
-            } else {
-                state.errors.email = ''
+        updateEntry: (state, action) => {
+            const { id, data } = action.payload;
+            const index = state.entries.findIndex(entry => entry.id === id);
+            if (index !== -1) {
+                state.entries[index] = { ...state.entries[index], ...data };
             }
         },
-
-        validatePhone(state) {
-            const regex = /^\d{10}$/
-            if (!state.employee.phone) {
-                state.errors.phone = 'Phone number is required'
-            } else if (!regex.test(state.employee.phone)) {
-                state.errors.phone = 'Phone number must be exactly 10 digits'
-            } else {
-                state.errors.phone = ''
-            }
+        deleteEntry: (state, action) => {
+            state.entries = state.entries.filter(entry => entry.id !== action.payload);
         },
+    },
+});
 
-        updateEducation(state, action) {
-            const { index, field, value } = action.payload
-            state.education[index][field] = value
-        },
-
-        addEducation(state) {
-            state.education.push({ degree: '', university: '', yearOfGraduation: '' })
-        },
-
-        removeEducation(state, action) {
-            if (state.education.length > 1) {
-                state.education.splice(action.payload, 1)
-            }
-        },
-
-        submitForm(state) {
-            state.submitted = true
-        }
-    }
-})
-
-export const {
-    updateEmployee,
-    validateEmail,
-    validatePhone,
-    updateEducation,
-    addEducation,
-    removeEducation,
-    submitForm
-} = formSlice.actions
-
-export default formSlice.reducer
+export const { addEntry, updateEntry, deleteEntry } = formSlice.actions;
+export default formSlice.reducer;

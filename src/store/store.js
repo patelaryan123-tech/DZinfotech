@@ -1,10 +1,10 @@
-import { configureStore } from '@reduxjs/toolkit'
-import formReducer from './formSlice'
+import { configureStore } from '@reduxjs/toolkit';
+import formReducer from './formSlice';
 
 const store = configureStore({
     reducer: {
-        form: formReducer
-    }
-})
+        form: formReducer,
+    },
+});
 
-export default store
+export default store;

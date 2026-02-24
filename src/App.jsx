@@ -1,50 +1,22 @@
-import { useSelector, useDispatch } from 'react-redux'
-import { validateEmail, validatePhone, submitForm } from './store/formSlice'
-import EmployeeDetails from './components/EmployeeDetails'
-import EducationDetails from './components/EducationDetails'
+import React from 'react';
+import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import FormPage from './pages/FormPage';
+import TablePage from './pages/TablePage';
+
+const queryClient = new QueryClient();
 
 function App() {
-  const dispatch = useDispatch()
-  const formState = useSelector((state) => state.form)
-
-  const handleSubmit = (e) => {
-    e.preventDefault()
-
-    dispatch(validateEmail())
-    dispatch(validatePhone())
-
-    const { employee, education } = formState
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    const phoneRegex = /^\d{10}$/
-
-    if (!emailRegex.test(employee.email) || !phoneRegex.test(employee.phone)) {
-      return
-    }
-
-    dispatch(submitForm())
-    console.log('Employee Details:', employee)
-    console.log('Education Details:', education)
-    alert('Form submitted successfully!')
-  }
-
   return (
-    <div className="app-container">
-      <div className="form-card">
-        <h1 className="form-title">Create &amp; Edit</h1>
-
-        <form onSubmit={handleSubmit}>
-          <EmployeeDetails />
-          <EducationDetails />
-
-          <div className="form-actions">
-            <button type="submit" className="btn btn-primary">
-              Submit
-            </button>
-          </div>
-        </form>
-      </div>
-    </div>
-  )
+    <QueryClientProvider client={queryClient}>
+      <Router>
+        <Routes>
+          <Route path="/" element={<FormPage />} />
+          <Route path="/table" element={<TablePage />} />
+        </Routes>
+      </Router>
+    </QueryClientProvider>
+  );
 }
 
-export default App
+export default App;
